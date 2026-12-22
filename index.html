@@ -648,11 +648,13 @@ requestAnimationFrame(loop);
 const S=41.0048,N=41.0120,W=28.9620,E=28.9760,K=111320,KX=K*Math.cos(41.009*Math.PI/180);let data=null;
 try{data=JSON.parse(localStorage.getItem('gsosm3'))}catch(e){}
 if(!data){try{const bb='('+[S,W,N,E]+')',q='[out:json][timeout:25];(way[highway~"^(trunk|primary|secondary|tertiary|residential|unclassified|pedestrian)(_link)?$"]'+bb+';way[building]'+bb+';);out geom;';
-const ac=new AbortController();setTimeout(()=>ac.abort(),30000);const res=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:new URLSearchParams({data:q}),signal:ac.signal});if(!res.ok)throw res.status;
-const j=await res.json(),xz=g=>[(g.lon-W)*KX,(N-g.lat)*K],d={roads:[],blds:[]};
+let j=null;const why=[];for(const u of['https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter']){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);
+try{const res=await fetch(u,{method:'POST',body:new URLSearchParams({data:q}),signal:ac.signal});if(!res.ok)throw 'HTTP '+res.status;j=await res.json();break}catch(e){why.push(new URL(u).hostname+': '+(e&&e.name==='AbortError'?'zaman aşımı':e&&e.message||e))}finally{clearTimeout(tm)}}
+if(!j){window.mapErr=why.join(', ');throw window.mapErr}
+const xz=g=>[(g.lon-W)*KX,(N-g.lat)*K],d={roads:[],blds:[]};
 for(const w of j.elements){const t=w.tags||{};if(!w.geometry)continue;if(t.highway)d.roads.push({c:/trunk|primary|secondary/.test(t.highway)?2:/tertiary|residential|unclassified/.test(t.highway)?1:0,p:w.geometry.map((g,i)=>[w.nodes[i],...xz(g)])});
 else d.blds.push({p:w.geometry.map(xz),m:t.building==='mosque'||t.amenity==='place_of_worship',h:Math.min(30,parseFloat(t.height)||(parseFloat(t['building:levels'])||3+Math.floor(Math.random()*3))*3.2)})}
 if(d.roads.length<15)throw 'eksik veri';data=d;try{localStorage.setItem('gsosm3',JSON.stringify(d))}catch(e){}}catch(e){console.warn(e)}}
 window.OSM=data;const sc=document.createElement('script');sc.textContent=document.getElementById('game').textContent;document.body.appendChild(sc);go.disabled=false;go.textContent=label;
-const n=document.createElement('p');n.style.fontSize='.8em';n.textContent=data?'Harita © OpenStreetMap katkıda bulunanlar':'Gerçek harita indirilemedi, yedek harita açıldı. İnternetini kontrol edip sayfayı yenile.';go.after(n)})();
+const n=document.createElement('p');n.style.fontSize='.8em';n.textContent=data?'Harita © OpenStreetMap katkıda bulunanlar':'Gerçek harita indirilemedi, yedek harita açıldı. İnternetini kontrol edip sayfayı yenile.'+(window.mapErr?' ('+window.mapErr+')':'');go.after(n)})();
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
