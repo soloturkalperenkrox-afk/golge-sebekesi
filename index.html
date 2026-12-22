@@ -648,7 +648,7 @@ requestAnimationFrame(loop);
 const S=41.0048,N=41.0120,W=28.9620,E=28.9760,K=111320,KX=K*Math.cos(41.009*Math.PI/180);let data=null;
 try{data=JSON.parse(localStorage.getItem('gsosm3'))}catch(e){}
 if(!data){try{const bb='('+[S,W,N,E]+')',q='[out:json][timeout:25];(way[highway~"^(trunk|primary|secondary|tertiary|residential|unclassified|pedestrian)(_link)?$"]'+bb+';way[building]'+bb+';);out geom;';
-let j=null;const why=[];for(const u of['https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter']){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);
+let j=null;const why=[];for(const u of['https://ovp.dresel.systems/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter']){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),45000);
 try{const res=await fetch(u,{method:'POST',body:new URLSearchParams({data:q}),signal:ac.signal});if(!res.ok)throw 'HTTP '+res.status;j=await res.json();break}catch(e){why.push(new URL(u).hostname+': '+(e&&e.name==='AbortError'?'zaman aşımı':e&&e.message||e))}finally{clearTimeout(tm)}}
 if(!j){window.mapErr=why.join(', ');throw window.mapErr}
 const xz=g=>[(g.lon-W)*KX,(N-g.lat)*K],d={roads:[],blds:[]};
